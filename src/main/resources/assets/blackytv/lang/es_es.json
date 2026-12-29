@@ -15,7 +15,7 @@
   "blackytv.menu.send.on": "Emitiendo: %s (clic = parar)",
   "blackytv.menu.send.off": "Emitir: NO (%s)",
   "blackytv.menu.nothing_found": "No se encontró nada (solo Windows)",
-  "blackytv.menu.no_tv": "No hay TV cerca. Cartel: blackytv:screen / 16x9",
+  "blackytv.menu.no_tv": "No hay TV cerca. Colocar: /blackytv place <nombre>",
   "blackytv.status.sending": "Emitiendo en el canal %s",
   "blackytv.status.wrong_password": "¡El canal es de otra persona / contraseña incorrecta!",
   "blackytv.status.too_large": "Imagen demasiado grande",
@@ -41,5 +41,17 @@
   "blackytv.control.blocked": "La ventana ignora la entrada (¿se ejecuta como admin?)",
   "blackytv.control.closed": "La ventana ya no está, modo control terminado",
   "blackytv.menu.tap.on": "Clic con la mira: SÍ",
-  "blackytv.menu.tap.off": "Clic con la mira: NO"
+  "blackytv.menu.tap.off": "Clic con la mira: NO",
+  "blackytv.command.no_channel": "Primero crea un canal: /blackytv stream <canal> <contraseña>",
+  "blackytv.command.invalid_name": "El nombre solo admite a-z, 0-9, _ y - (máx. 32)",
+  "blackytv.command.invalid_size": "Indica el tamaño así: 16x9",
+  "blackytv.command.no_block": "Mira a un bloque donde quieras poner la TV",
+  "blackytv.command.unknown_tv": "No tienes ninguna TV %s en el canal %s aquí",
+  "blackytv.command.placed": "TV %s colocada",
+  "blackytv.command.moved": "TV %s movida",
+  "blackytv.command.removed": "TV %s eliminada",
+  "blackytv.command.no_tvs": "Aquí no hay TV colocadas por comando",
+  "blackytv.command.list_entry": "%s (canal %s, %s) en %s %s %s",
+  "blackytv.command.relay_outdated": "El relay está desactualizado, actualízalo",
+  "blackytv.command.too_many_tvs": "Demasiadas TV en tu canal (máx. 50)"
 }

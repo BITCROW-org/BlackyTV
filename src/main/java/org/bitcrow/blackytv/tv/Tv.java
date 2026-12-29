@@ -6,16 +6,20 @@ import net.minecraft.world.level.block.SignBlock;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.phys.Vec3;
 
-public record Tv(BlockPos pos, float yaw, float width, float height, Vec3 offset, String feed) {
+public record Tv(Vec3 top, float yaw, float width, float height, String feed) {
 
     public static final String SIGN_ID = "blackytv:screen";
     public static final String SPEAKER_ID = "blackytv:speaker";
     public static final String LOCAL_FEED = "";
     public static final float MAX_WIDTH = 100;
     public static final float MAX_HEIGHT = 56;
+    private static final double DEPTH_BEHIND_SIGN = 0.55;
 
     public boolean isLocal() {
         return feed.isEmpty();
+    }
+
+    public record Size(float width, float height) {
     }
 
     public record Speaker(BlockPos pos, String feed) {
@@ -47,8 +51,20 @@ public record Tv(BlockPos pos, float yaw, float width, float height, Vec3 offset
         String[] lines = lines(sign);
         if (!lines[0].equalsIgnoreCase(SIGN_ID)) return null;
 
+        String args = lines[2] + " " + lines[3];
+        Vec3 offset = Vec3.ZERO;
+        for (String arg : args.split("\\s+"))
+            if (arg.startsWith("off:")) offset = parseOffset(arg.substring(4), offset);
+
+        float yaw = sign.getBlockState().getBlock() instanceof SignBlock block ? block.getYRotationDegrees(sign.getBlockState()) : 0;
+        Size size = parseSize(lines[1]);
+        Vec3 top = TvGeometry.shift(Vec3.atBottomCenterOf(sign.getBlockPos()), yaw, offset.x, offset.y, offset.z + DEPTH_BEHIND_SIGN);
+        return new Tv(top, yaw, size.width(), size.height(), feed(args));
+    }
+
+    public static Size parseSize(String text) {
         float width = 16, height = 9;
-        String[] size = lines[1].toLowerCase().split("x");
+        String[] size = text.toLowerCase().split("x");
         try {
             width = Math.min(MAX_WIDTH, Float.parseFloat(size[0]));
             height = Math.min(MAX_HEIGHT, Float.parseFloat(size[1]));
@@ -58,15 +74,7 @@ public record Tv(BlockPos pos, float yaw, float width, float height, Vec3 offset
             width = 16;
             height = 9;
         }
-
-        String args = lines[2] + " " + lines[3];
-        Vec3 offset = Vec3.ZERO;
-        for (String arg : args.split("\\s+"))
-            if (arg.startsWith("off:")) offset = parseOffset(arg.substring(4), offset);
-        String feed = feed(args);
-
-        float yaw = sign.getBlockState().getBlock() instanceof SignBlock block ? block.getYRotationDegrees(sign.getBlockState()) : 0;
-        return new Tv(sign.getBlockPos(), yaw, width, height, offset, feed);
+        return new Size(width, height);
     }
 
     private static Vec3 parseOffset(String text, Vec3 fallback) {

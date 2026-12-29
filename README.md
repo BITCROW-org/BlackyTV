@@ -22,7 +22,8 @@
 - **Ton mit übertragen**: bei Fenstern nur die App, bei Monitoren alles außer Minecraft
 - **Für alle sichtbar** über einen eigenen Relay-Server, mehrere Streamer gleichzeitig
 - **Kanäle mit Passwort**: wer einen Kanal zuerst benutzt, dem gehört er
-- **Fernseher per Schild**, beliebige Größe bis 100×56 Blöcke, verschiebbar
+- **Fernseher per Befehl oder Schild**, beliebige Größe bis 100×56 Blöcke, verschiebbar
+- **Für jeden Server getrennt**: per Befehl gesetzte Fernseher liegen auf dem Relay und erscheinen bei allen, die ihn eingestellt haben
 - **Ton mit Abstand**: je näher am Fernseher, desto lauter
 - **Läuft im Hintergrund weiter**, auch bei verdeckten oder minimierten Fenstern
 - **Fenster im Spiel steuern**: mit dem Fadenkreuz klicken und scrollen, mit `G` auch tippen und ziehen
@@ -42,7 +43,7 @@
 2. [Fabric API](https://modrinth.com/mod/fabric-api) in den `mods`-Ordner legen
 3. Die neueste **BlackyTV-Jar** aus den [Releases](https://github.com/BITCROW-org/BlackyTV/releases/latest) in den `mods`-Ordner legen
 
-Jeder, der zuschauen will, braucht die Mod. Ohne Mod sieht man nur ein Schild.
+Jeder, der zuschauen will, braucht die Mod. Ohne Mod sieht man nichts oder nur ein Schild.
 
 ---
 
@@ -50,30 +51,30 @@ Jeder, der zuschauen will, braucht die Mod. Ohne Mod sieht man nur ein Schild.
 
 Relay aufsetzen und alles Schritt für Schritt verbinden: **[VERBINDEN.md](VERBINDEN.md)**
 
-**1. Fernseher aufstellen.** Ein Schild beschriften mit:
+**1. Quelle wählen.** `N` drücken und ein Fenster oder einen Monitor anklicken.
 
-```
-blackytv:screen
-16x9
-ch:kino
-```
-
-**2. Quelle wählen.** `N` drücken und ein Fenster oder einen Monitor anklicken.
-
-**3. Senden.**
+**2. Senden.**
 
 ```
 /blackytv relay deine-server-ip:8765
 /blackytv stream kino meinPasswort
 ```
 
-Fertig. Alle mit einem `ch:kino`-Schild sehen jetzt deinen Stream. Ohne `ch:` zeigt ein Fernseher nur deinen eigenen PC, und zwar nur dir.
+**3. Fernseher setzen.** Auf eine Wand oder den Boden schauen und:
+
+```
+/blackytv place leinwand 16x9
+```
+
+Fertig. Alle, die einmal `/blackytv relay deine-server-ip:8765` eingegeben haben, sehen den Fernseher. Verschieben geht mit `/blackytv move leinwand`. → [Mehr dazu](ANLEITUNG.md#fernseher-per-befehl)
 
 ➡️ Alles im Detail: [Fernseher aufstellen](ANLEITUNG.md#4-fernseher-aufstellen) · [Streamen](ANLEITUNG.md#5-streamen) · [Fenster steuern](ANLEITUNG.md#fenster-im-spiel-steuern)
 
 ---
 
 ## 🪧 Schild-Aufbau
+
+Schilder gehen weiterhin, auch gemischt mit Fernsehern per Befehl. Ohne `ch:` zeigt ein Schild nur deinen eigenen PC, und zwar nur dir.
 
 | Zeile | Inhalt | Beispiel |
 |---|---|---|
@@ -97,6 +98,11 @@ Die Leinwand erscheint hinter dem Schild. So kannst du das Schild in einem Block
 | Relay einstellen | `/blackytv relay <host:port>` |
 | Senden starten | `/blackytv stream <kanal> <passwort>` |
 | Senden stoppen | `/blackytv stop` |
+| Fernseher setzen (da, wo du hinschaust) | `/blackytv place <name> [16x9]` |
+| Fernseher dahin schieben, wo du hinschaust | `/blackytv move <name>` |
+| Fernseher ein Stück schieben | `/blackytv move <name> <rechts> <hoch> <vor>` |
+| Fernseher löschen | `/blackytv remove <name>` |
+| Fernseher in dieser Welt anzeigen | `/blackytv list` |
 | Fenster steuern | **`G`**, beenden mit `Esc` |
 | Lautstärke der Fernseher (für dich) | `/blackytv volume <0-200>` |
 | Lautstärke beim Streamen (für alle) | `/blackytv streamvolume <0-200>` |
@@ -117,8 +123,9 @@ java BlackyTVRelay.java [port]
 - Kein Start-Passwort: **Wer einen Kanal zuerst benutzt, legt dessen Passwort fest**
 - Gespeichert wird nur ein SHA-256-Hash in `blackytv-kanaele.properties`
 - Zuschauen braucht kein Passwort
+- Per Befehl gesetzte Fernseher stehen in `blackytv-fernseher.properties`
 - Bild und Ton laufen über **eine offene Verbindung** pro Spieler, nicht über eine Anfrage pro Bild
-- Mod **1.1.0+** braucht den neuen Relay, der neue Relay kann aber auch noch 1.0.x
+- Mod **1.1.0+** braucht den neuen Relay, der neue Relay kann aber auch noch 1.0.x. Fernseher per Befehl (**1.3.0+**) brauchen den Relay ab 1.3.0
 
 Damit deine Spieler nichts einstellen müssen, trag deinen Relay in [`Settings.java`](src/main/java/org/bitcrow/blackytv/config/Settings.java) bei `DEFAULT_RELAY` ein und bau die Mod neu.
 
@@ -153,7 +160,8 @@ src/main/java/org/bitcrow/blackytv/
 ├── BlackyTV.java      Einstiegspunkt
 ├── capture/           Bild und Ton vom PC (Windows, JNA)
 ├── stream/            Senden an und Empfangen vom Relay
-├── tv/                Schilder finden, Leinwand rendern
+├── tv/                Fernseher finden, Leinwand rendern
+├── mixin/             Zugriff auf die Welt-Kennung
 ├── command/           /blackytv
 ├── gui/               Menü (Taste N)
 └── config/            Einstellungen

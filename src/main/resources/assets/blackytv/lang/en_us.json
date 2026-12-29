@@ -15,7 +15,7 @@
   "blackytv.menu.send.on": "Sending: %s (click = off)",
   "blackytv.menu.send.off": "Sending: OFF (%s)",
   "blackytv.menu.nothing_found": "Nothing found (Windows only)",
-  "blackytv.menu.no_tv": "No TV nearby. Sign: blackytv:screen / 16x9",
+  "blackytv.menu.no_tv": "No TV nearby. Place one: /blackytv place <name>",
   "blackytv.status.sending": "Sending on channel %s",
   "blackytv.status.wrong_password": "Channel belongs to someone else / wrong password!",
   "blackytv.status.too_large": "Image too large",
@@ -41,5 +41,17 @@
   "blackytv.control.blocked": "The window ignores input (running as admin?)",
   "blackytv.control.closed": "Window gone, control mode ended",
   "blackytv.menu.tap.on": "Crosshair clicks: ON",
-  "blackytv.menu.tap.off": "Crosshair clicks: OFF"
+  "blackytv.menu.tap.off": "Crosshair clicks: OFF",
+  "blackytv.command.no_channel": "Set up a channel first: /blackytv stream <channel> <password>",
+  "blackytv.command.invalid_name": "Name may only contain a-z, 0-9, _ and - (max 32)",
+  "blackytv.command.invalid_size": "Enter the size like this: 16x9",
+  "blackytv.command.no_block": "Look at a block where the TV should go",
+  "blackytv.command.unknown_tv": "You have no TV %s on channel %s here",
+  "blackytv.command.placed": "TV %s placed",
+  "blackytv.command.moved": "TV %s moved",
+  "blackytv.command.removed": "TV %s removed",
+  "blackytv.command.no_tvs": "No TVs placed by command here",
+  "blackytv.command.list_entry": "%s (channel %s, %s) at %s %s %s",
+  "blackytv.command.relay_outdated": "The relay is outdated, please update it",
+  "blackytv.command.too_many_tvs": "Too many TVs on your channel (max 50)"
 }

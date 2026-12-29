@@ -19,6 +19,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Deque;
 import java.util.HexFormat;
 import java.util.List;
@@ -38,6 +39,10 @@ public class BlackyTVRelay {
     private static final long STALE_MS = 15_000;
     private static final String CHANNEL_PATTERN = "[a-z0-9_-]{1,32}";
     private static final Path CLAIMS_FILE = Path.of("blackytv-kanaele.properties");
+    private static final Path TVS_FILE = Path.of("blackytv-fernseher.properties");
+    private static final int MAX_TVS_PER_CHANNEL = 50;
+    private static final double[] TV_MIN = {-3e7, -3e7, -3e7, -360, 0, 0};
+    private static final double[] TV_MAX = {3e7, 3e7, 3e7, 360, 100, 56};
 
     private static final byte TYPE_VIDEO = 1;
     private static final byte TYPE_AUDIO = 2;
@@ -101,16 +106,19 @@ public class BlackyTVRelay {
 
     private static final Map<String, Channel> channels = new ConcurrentHashMap<>();
     private static final Properties claims = new Properties();
+    private static final Properties tvs = new Properties();
 
     public static void main(String[] args) throws IOException {
         int port = args.length > 0 ? Integer.parseInt(args[0]) : DEFAULT_PORT;
-        loadClaims();
+        load(claims, CLAIMS_FILE);
+        load(tvs, TVS_FILE);
 
         HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
         server.setExecutor(Executors.newVirtualThreadPerTaskExecutor());
         server.createContext("/claim/", BlackyTVRelay::handleClaim);
         server.createContext("/live/", BlackyTVRelay::handleLive);
         server.createContext("/watch/", BlackyTVRelay::handleWatch);
+        server.createContext("/tvs/", BlackyTVRelay::handleTvs);
         server.createContext("/push/", BlackyTVRelay::handlePush);
         server.createContext("/frame/", BlackyTVRelay::handleFrame);
         server.createContext("/audio/", exchange -> {
@@ -215,6 +223,74 @@ public class BlackyTVRelay {
             } catch (IOException | InterruptedException ignored) {
             }
         }
+    }
+
+    private static void handleTvs(HttpExchange exchange) throws IOException {
+        try (exchange) {
+            String path = exchange.getRequestURI().getPath().substring("/tvs/".length()).toLowerCase();
+            String[] parts = path.split("/", -1);
+            for (String part : parts) {
+                if (!part.matches(CHANNEL_PATTERN)) {
+                    exchange.sendResponseHeaders(400, -1);
+                    return;
+                }
+            }
+            String method = exchange.getRequestMethod();
+            if (method.equals("GET") && parts.length == 1) {
+                byte[] body = listTvs(path + "/").getBytes(StandardCharsets.UTF_8);
+                exchange.sendResponseHeaders(200, body.length == 0 ? -1 : body.length);
+                exchange.getResponseBody().write(body);
+            } else if (parts.length != 3 || !(method.equals("POST") || method.equals("DELETE"))) {
+                exchange.sendResponseHeaders(400, -1);
+            } else if (!authorized(exchange, parts[1])) {
+                exchange.sendResponseHeaders(403, -1);
+            } else {
+                String position = method.equals("DELETE") ? null : position(readBody(exchange));
+                boolean invalid = method.equals("POST") && position == null;
+                exchange.sendResponseHeaders(invalid ? 400 : storeTv(path, parts[1], position), -1);
+            }
+        }
+    }
+
+    private static String listTvs(String prefix) {
+        StringBuilder out = new StringBuilder();
+        synchronized (tvs) {
+            for (String key : tvs.stringPropertyNames())
+                if (key.startsWith(prefix))
+                    out.append(key.substring(prefix.length()).replace('/', ' ')).append(' ').append(tvs.getProperty(key)).append('\n');
+        }
+        return out.toString();
+    }
+
+    private static int storeTv(String key, String channel, String position) {
+        synchronized (tvs) {
+            if (position == null) {
+                tvs.remove(key);
+            } else {
+                long used = tvs.stringPropertyNames().stream().filter(k -> k.split("/")[1].equals(channel)).count();
+                if (!tvs.containsKey(key) && used >= MAX_TVS_PER_CHANNEL) return 409;
+                tvs.setProperty(key, position);
+            }
+            save(tvs, TVS_FILE, "BlackyTV Fernseher (Welt/Kanal/Name = x y z Drehung Breite Hoehe). Zeile loeschen = Fernseher weg");
+            return 204;
+        }
+    }
+
+    private static String position(byte[] body) {
+        if (body == null) return null;
+        String[] parts = new String(body, StandardCharsets.UTF_8).trim().split(" ");
+        if (parts.length != TV_MIN.length) return null;
+        double[] values = new double[parts.length];
+        try {
+            for (int i = 0; i < parts.length; i++) {
+                values[i] = Double.parseDouble(parts[i]);
+                if (!(values[i] >= TV_MIN[i] && values[i] <= TV_MAX[i])) return null;
+            }
+        } catch (NumberFormatException e) {
+            return null;
+        }
+        if (values[4] == 0 && values[5] == 0) return null;
+        return String.join(" ", Arrays.stream(values).mapToObj(String::valueOf).toList());
     }
 
     private static void write(DataOutputStream out, byte type, byte[] payload) throws IOException {
@@ -349,24 +425,24 @@ public class BlackyTVRelay {
             if (owner != null)
                 return MessageDigest.isEqual(owner.getBytes(StandardCharsets.UTF_8), hash.getBytes(StandardCharsets.UTF_8));
             claims.setProperty(channel, hash);
-            saveClaims();
+            save(claims, CLAIMS_FILE, "BlackyTV Kanaele (Kanal = SHA-256 vom Passwort). Zeile loeschen = Kanal frei");
             System.out.println("Kanal " + channel + " ist jetzt vergeben");
             return true;
         }
     }
 
-    private static void loadClaims() throws IOException {
-        if (!Files.exists(CLAIMS_FILE)) return;
-        try (Reader reader = Files.newBufferedReader(CLAIMS_FILE)) {
-            claims.load(reader);
+    private static void load(Properties target, Path file) throws IOException {
+        if (!Files.exists(file)) return;
+        try (Reader reader = Files.newBufferedReader(file)) {
+            target.load(reader);
         }
     }
 
-    private static void saveClaims() {
-        try (Writer writer = Files.newBufferedWriter(CLAIMS_FILE)) {
-            claims.store(writer, "BlackyTV Kanaele (Kanal = SHA-256 vom Passwort). Zeile loeschen = Kanal frei");
+    private static void save(Properties source, Path file, String comment) {
+        try (Writer writer = Files.newBufferedWriter(file)) {
+            source.store(writer, comment);
         } catch (IOException e) {
-            System.err.println("Kanaele konnten nicht gespeichert werden: " + e);
+            System.err.println(file + " konnte nicht gespeichert werden: " + e);
         }
     }
 

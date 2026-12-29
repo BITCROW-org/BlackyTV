@@ -4,6 +4,7 @@ import org.bitcrow.blackytv.capture.ScreenCapture;
 import org.bitcrow.blackytv.config.Settings;
 import org.bitcrow.blackytv.stream.StreamReceiver;
 import org.bitcrow.blackytv.stream.StreamSender;
+import org.bitcrow.blackytv.stream.TvDirectory;
 import net.minecraft.client.Minecraft;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -16,6 +17,7 @@ public final class TvTracker {
 
     private static final int SCAN_RADIUS_CHUNKS = 6;
     private static final int SCAN_INTERVAL_TICKS = 20;
+    private static final int SCANS_PER_REFRESH = 5;
     private static final double FULL_VOLUME_DISTANCE = 4;
     private static final double SILENT_DISTANCE = 32;
     private static final double REFERENCE_WIDTH = 16;
@@ -26,6 +28,7 @@ public final class TvTracker {
     private static volatile List<Tv> tvs = List.of();
     private static volatile List<Tv.Speaker> speakers = List.of();
     private static int ticks;
+    private static int scans;
 
     private TvTracker() {
     }
@@ -56,6 +59,9 @@ public final class TvTracker {
                     }
                 }
             }
+            if (TvDirectory.open(WorldId.of(mc.level)) || scans++ % SCANS_PER_REFRESH == 0) TvDirectory.refresh();
+            for (PlacedTv tv : TvDirectory.all())
+                if (tv.top().closerThan(mc.player.position(), SCAN_RADIUS_CHUNKS * 16)) found.add(tv.toTv());
         }
         tvs = found;
         speakers = foundSpeakers;

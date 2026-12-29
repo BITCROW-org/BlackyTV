@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "org.bitcrow.blackytv.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "BiomeManagerAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

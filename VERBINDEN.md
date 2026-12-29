@@ -10,7 +10,7 @@ Diese Anleitung bringt dich vom leeren Server bis zum laufenden Stream. Alles We
 |---|---|---|
 | **Server-Admin** | startet einmal den Relay | Rechner mit Java 21+, offener Port |
 | **Streamer** | zeigt sein Fenster auf einem Kanal | Mod, Windows 10 (2004+) / 11, Kanal + Passwort |
-| **Zuschauer** | stellt ein Schild auf | nur die Mod |
+| **Zuschauer** | trägt einmal den Relay ein | nur die Mod |
 
 ---
 
@@ -33,7 +33,7 @@ Diese Anleitung bringt dich vom leeren Server bis zum laufenden Stream. Alles We
 
 5. **Weiterlaufen lassen** (Linux): `screen -S blackytv`, dann starten, dann `Strg+A` und `D`. Zurück mit `screen -r blackytv`.
 
-> **Update vom Relay:** Neue `BlackyTVRelay.java` drüberkopieren, Relay neu starten. Kanäle und Passwörter bleiben erhalten, weil `blackytv-kanaele.properties` liegen bleibt.
+> **Update vom Relay:** Neue `BlackyTVRelay.java` drüberkopieren, Relay neu starten. Kanäle und Fernseher bleiben erhalten, weil die beiden `.properties`-Dateien liegen bleiben.
 
 ### Läuft er? Kurz testen
 Von einem **anderen** Rechner aus (deine IP einsetzen):
@@ -75,7 +75,13 @@ Nach einem Minecraft-Neustart reicht `N` und dann **Senden**: Kanal und Passwort
 
 ## Schritt 3: Zuschauen (alle)
 
-Schild aufstellen:
+**Per Befehl:** Der Streamer schaut auf eine Wand und setzt den Fernseher:
+```
+/blackytv place leinwand 16x9
+```
+Jeder Zuschauer trägt einmal `/blackytv relay DEINE-IP:8765` ein und sieht ihn dann.
+
+**Oder per Schild:**
 ```
 blackytv:screen
 16x9

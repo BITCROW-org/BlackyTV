@@ -1,42 +1,38 @@
 package org.bitcrow.blackytv.tv;
 
+import net.minecraft.world.phys.Vec3;
+
 public record TvGeometry(double centerX, double centerZ, double top, double videoTop,
                          double frontX, double frontZ, double rightX, double rightZ,
                          double width, double height, double videoWidth, double videoHeight) {
 
-    public static final double DEPTH_BEHIND_SIGN = 0.55;
-
     public record Hit(double u, double v, double distance, double x, double y, double z) {
     }
 
-    public static TvGeometry of(double signX, double signY, double signZ, float yaw,
-                                float boardWidth, float boardHeight,
-                                double offRight, double offUp, double offForward, float aspect) {
+    public static Vec3 shift(Vec3 origin, float yaw, double right, double up, double forward) {
         double radians = Math.toRadians(yaw);
+        double frontX = -Math.sin(radians), frontZ = Math.cos(radians);
+        return origin.add(-frontX * forward - frontZ * right, up, -frontZ * forward + frontX * right);
+    }
+
+    public static TvGeometry of(Tv tv, float aspect) {
+        double radians = Math.toRadians(tv.yaw());
         double frontX = -Math.sin(radians), frontZ = Math.cos(radians);
         double rightX = -frontZ, rightZ = frontX;
 
-        double width = boardWidth, height = boardHeight;
+        double width = tv.width(), height = tv.height();
         if (width <= 0) width = height * aspect;
         if (height <= 0) height = width / aspect;
-
-        double centerX = signX + 0.5 - frontX * (DEPTH_BEHIND_SIGN + offForward) + rightX * offRight;
-        double centerZ = signZ + 0.5 - frontZ * (DEPTH_BEHIND_SIGN + offForward) + rightZ * offRight;
-        double top = signY + offUp;
 
         double videoWidth = width, videoHeight = width / aspect;
         if (videoHeight > height) {
             videoHeight = height;
             videoWidth = height * aspect;
         }
+        double top = tv.top().y;
         double videoTop = top - (height - videoHeight) / 2;
 
-        return new TvGeometry(centerX, centerZ, top, videoTop, frontX, frontZ, rightX, rightZ, width, height, videoWidth, videoHeight);
-    }
-
-    public static TvGeometry of(Tv tv, float aspect) {
-        return of(tv.pos().getX(), tv.pos().getY(), tv.pos().getZ(), tv.yaw(), tv.width(), tv.height(),
-                tv.offset().x, tv.offset().y, tv.offset().z, aspect);
+        return new TvGeometry(tv.top().x, tv.top().z, top, videoTop, frontX, frontZ, rightX, rightZ, width, height, videoWidth, videoHeight);
     }
 
     public Hit raycast(double ox, double oy, double oz, double dx, double dy, double dz) {

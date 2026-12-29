@@ -15,7 +15,7 @@
   "blackytv.menu.send.on": "Sendet: %s (Klick = aus)",
   "blackytv.menu.send.off": "Senden: AUS (%s)",
   "blackytv.menu.nothing_found": "Nix gefunden (geht nur auf Windows)",
-  "blackytv.menu.no_tv": "Kein Fernseher in der Nähe. Schild: blackytv:screen / 16x9",
+  "blackytv.menu.no_tv": "Kein Fernseher in der Nähe. Setzen: /blackytv place <name>",
   "blackytv.status.sending": "Sendet auf Kanal %s",
   "blackytv.status.wrong_password": "Kanal gehört wem anders / falsches Passwort!",
   "blackytv.status.too_large": "Bild zu groß",
@@ -41,5 +41,17 @@
   "blackytv.control.blocked": "Das Fenster nimmt keine Eingaben an (läuft es als Admin?)",
   "blackytv.control.closed": "Fenster weg, Steuer-Modus beendet",
   "blackytv.menu.tap.on": "Fadenkreuz-Klick: AN",
-  "blackytv.menu.tap.off": "Fadenkreuz-Klick: AUS"
+  "blackytv.menu.tap.off": "Fadenkreuz-Klick: AUS",
+  "blackytv.command.no_channel": "Erst einen Kanal anlegen: /blackytv stream <kanal> <passwort>",
+  "blackytv.command.invalid_name": "Name nur a-z, 0-9, _ und - (max. 32)",
+  "blackytv.command.invalid_size": "Größe so angeben: 16x9",
+  "blackytv.command.no_block": "Schau auf einen Block, wo der Fernseher hin soll",
+  "blackytv.command.unknown_tv": "Du hast hier keinen Fernseher %s auf Kanal %s",
+  "blackytv.command.placed": "Fernseher %s steht",
+  "blackytv.command.moved": "Fernseher %s verschoben",
+  "blackytv.command.removed": "Fernseher %s entfernt",
+  "blackytv.command.no_tvs": "Hier stehen keine Fernseher per Befehl",
+  "blackytv.command.list_entry": "%s (Kanal %s, %s) bei %s %s %s",
+  "blackytv.command.relay_outdated": "Der Relay ist zu alt, bitte aktualisieren",
+  "blackytv.command.too_many_tvs": "Zu viele Fernseher auf deinem Kanal (max. 50)"
 }

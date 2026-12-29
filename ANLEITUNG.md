@@ -92,6 +92,8 @@ Streamer und Zuschauer haben je **eine offene Verbindung** zum Relay, über die 
 ### Relay aktualisieren
 Ab Mod **1.1.0** braucht es auch den neuen Relay: `BlackyTVRelay.java` ersetzen und neu starten. Die Datei `blackytv-kanaele.properties` bleibt liegen, alle Kanäle und Passwörter bleiben also erhalten. Der neue Relay versteht auch noch die alten Mods (1.0.x), du kannst also in Ruhe alle umstellen.
 
+Für **Fernseher per Befehl** (Mod **1.3.0**) ebenfalls den Relay ersetzen. Alte Mods laufen damit weiter, sehen aber nur die Schilder.
+
 ### Port freigeben
 Der Port (TCP 8765) muss von außen erreichbar sein:
 - **VPS/Root-Server**: Firewall öffnen, z. B. `ufw allow 8765/tcp`
@@ -120,6 +122,33 @@ Plus ca. **0,2 MB/s Ton**. Bei vielen Zuschauern also lieber 960 oder 1280 mit 2
 
 ## 4. Fernseher aufstellen
 
+Es gibt zwei Wege: per Befehl (ohne Schild) oder per Schild. Beides geht gleichzeitig.
+
+### Fernseher per Befehl
+Du brauchst einen eigenen Kanal, also einmal `/blackytv stream <kanal> <passwort>`. Dann auf einen Block schauen (bis 64 Blöcke weit) und:
+
+```
+/blackytv place leinwand 16x9
+```
+
+- Schaust du auf eine **Wand**, hängt der Fernseher bündig davor. Schaust du auf den **Boden**, steht er dort und zeigt zu dir.
+- Er zeigt deinen aktuellen Kanal. Ohne Größe wird er `16x9`.
+- `place` mit demselben Namen setzt ihn neu, so änderst du auch die Größe.
+
+| Befehl | Was passiert |
+|---|---|
+| `/blackytv move leinwand` | springt dahin, wo du hinschaust |
+| `/blackytv move leinwand 0 0.5 2` | schiebt nach rechts, hoch, vor (in Blöcken), aus Sicht vom Zuschauer. Minus geht in die Gegenrichtung |
+| `/blackytv remove leinwand` | löscht ihn |
+| `/blackytv list` | zeigt alle in dieser Welt |
+
+**Wer sieht ihn?** Alle mit der Mod, die denselben Relay eingestellt haben (`/blackytv relay`). Neue und verschobene Fernseher kommen nach spätestens ein paar Sekunden an.
+
+**Wer darf ihn ändern?** Nur wer das Passwort vom Kanal hat. Pro Kanal gehen 50 Fernseher. Als Relay-Betreiber kannst du jeden löschen: Relay stoppen, Zeile in `blackytv-fernseher.properties` entfernen, Relay starten.
+
+**Pro Server getrennt:** Fernseher gehören zu einer Welt auf einem Server. Erkannt wird sie am Seed und am Weltnamen, nicht an der IP. Darum klappt es auch mit verschiedenen Adressen und mit mehreren Servern hinter einem Velocity-Proxy. Haben zwei Server denselben Seed und Weltnamen (z. B. eine kopierte Welt), teilen sie sich die Fernseher.
+
+### Fernseher per Schild
 Ein normales Schild hinstellen und so beschriften:
 
 | Zeile | Was | Beispiel |
@@ -322,6 +351,11 @@ Deinen **eigenen** Stream hörst du nicht doppelt. Der wird bei dir stumm gescha
 | Lautstärke beim Streamen (für alle) | `/blackytv streamvolume <0-200>` oder `/blackytv streamton <0-200>` |
 | Senden starten | `/blackytv stream <kanal> <passwort>` |
 | Senden stoppen | `/blackytv stop` |
+| Fernseher setzen (da, wo du hinschaust) | `/blackytv place <name> [16x9]` |
+| Fernseher dahin schieben, wo du hinschaust | `/blackytv move <name>` |
+| Fernseher ein Stück schieben | `/blackytv move <name> <rechts> <hoch> <vor>` |
+| Fernseher löschen | `/blackytv remove <name>` |
+| Fernseher in dieser Welt anzeigen | `/blackytv list` |
 | Fenster steuern | **`G`** (änderbar), beenden mit `Esc`, `Shift+Esc` schickt `Esc` ans Fenster |
 | Relay starten (Server) | `java BlackyTVRelay.java [port]` |
 
@@ -364,6 +398,8 @@ Für Zuschauer reicht es, wenn `relay` stimmt. Alternativ kommt `@host:port` dir
 | „Fenster nimmt keine Eingaben an“ | Läuft das Programm als Administrator? Dann normal starten. Spiele unterstützen das oft gar nicht. |
 | Tippen kommt nicht an | Erst einmal ins Textfeld **klicken**, dann tippen |
 | Fernseher bleibt schwarz | Steht der Kanal richtig auf dem Schild (`ch:kino`)? Streamt gerade jemand? Ist der Relay erreichbar? |
+| „Relay ist zu alt“ bei `place` oder `move` | Neue `BlackyTVRelay.java` hochladen und neu starten ([Relay aktualisieren](#relay-aktualisieren)) |
+| Andere sehen meinen Fernseher per Befehl nicht | Haben sie Mod 1.3.0+ und denselben Relay eingestellt (`/blackytv relay`)? |
 | „Relay-Fehler 404“ beim Senden | Der Relay ist noch alt. Neue `BlackyTVRelay.java` hochladen und neu starten ([Relay aktualisieren](#relay-aktualisieren)) |
 | „Relay nicht erreichbar“ | IP/Port mit `/blackytv relay` prüfen, Port freigegeben? Relay gestartet? |
 | „Kanal gehört wem anders / falsches Passwort“ | Anderen Kanalnamen nehmen oder das richtige Passwort. Notfalls Zeile in `blackytv-kanaele.properties` löschen. |
